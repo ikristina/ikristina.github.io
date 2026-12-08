@@ -1,7 +1,7 @@
 ---
 layout: ../../layouts/BlogPost.astro
 title: 'Why "to avoid" Found the Georgian Alphabet: RAG and Vector Indexes'
-date: '2026-12-08 16:50 MST'
+date: '2026-12-08 16:50 MDT'
 description: 'My Anki MCP server has semantic search over 10k flashcards. One query returned Georgian alphabet cards instead of the obvious Spanish match. The cause was two separate problems: an approximate vector index that gave up early, and vectors that sit close to everything.'
 tags: ['rag', 'embeddings', 'vector-search', 'redis', 'anki', 'mcp', 'ai']
 showToc: true
