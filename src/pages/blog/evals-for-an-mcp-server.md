@@ -77,7 +77,7 @@ The second surprise was in my own skill. `language-cards` has `model: haiku` in 
 
 ## Haiku vs Sonnet vs Opus
 
-The first suite had 14 cases over two skills, 5 runs per case per model, on Claude Code 2.1.286. Opus only ran the `language-cards` cases.
+The first suite had 14 cases over two skills, 5 runs per case per model, on Claude Code 2.1.286. Opus only ran the `language-cards` cases. The exact models were `claude-haiku-4-5-20251001`, `claude-sonnet-5-5` and `claude-opus-5-5`, so Haiku was a generation behind the other two (more on that in [Limits](#limits)).
 
 | Skill | Model | Pass | Mean cost | Mean turns | Mean time |
 |---|---|---|---|---|---|
@@ -94,7 +94,7 @@ Haiku lost points on judgment:
 
 And it saved less than I expected. Haiku cost 0.68× what Sonnet cost but took 1.6× as long, because it took more turns. Most of the extra turns were loading tools. MCP tools are deferred in Claude Code, and Haiku made 201 `ToolSearch` calls against Sonnet's 72, often loading tools one at a time.
 
-So the answer to my question is "it depends on the words". Haiku is fine for plain vocab. It's not for ambiguous words or previews.
+So the answer to my question, at least for Haiku 4.5, is "it depends on the words". Haiku is fine for plain vocab. It's not for ambiguous words or previews.
 
 ## What the evals found in the server
 
@@ -163,13 +163,14 @@ The last one is probably the biggest gap. The suite tests the client I develop i
 - **Single-turn `-p` sessions.** Real sessions show me a table and wait for a yes. Here the prompt says "no need to confirm" whenever a write is what's being tested.
 - **A small fake.** FakeAnki holds 12 notes. My real collection has about 14,000 and emoji in deck names, and only the smoke test covers that.
 - **Some checks are regexes over the reply**, like "mentions the full sync". Not a judge model.
-- **The harness is part of what you test.** Haiku's two open misses (the preview and a routing case) went from 1/5 to 5/5 with no change to the skill. The only difference was Claude Code 2.1.286 -> 2.1.333, and possibly a newer Haiku. That's good news, but it also means an old score is only true for the version it ran on.
+- **Record the exact model, not the alias.** Haiku's two open misses (the preview and a routing case) went from 1/5 to 5/5 in November. In the first version of this post I put that down to Claude Code 2.1.286 -> 2.1.333, "and possibly a newer Haiku". A reader on Bluesky asked me to re-run with only the Claude Code version changed. The stored streams show that `haiku` meant Haiku 4.5 in September and Haiku 5.5 in November. So I re-ran the September code on Haiku 4.5 with the current Claude Code (2.1.350). It scored 0/5 and 2/5. The newer Claude Code didn't fix it, so it seems the newer model did. (The re-run first failed the isolation check too, because 2.1.350 bundles yet another skill!)
 
 ## What I'd take from this
 
 - **Unit tests check the server, evals check the interface.** The interface is the tool descriptions, and the reader is the model. Most of my findings were gaps in my descriptions and defaults, not model mistakes.
 - **Score tool calls, not prose.** Tool calls are structured, so a check can be a plain function. Read the server's results too, not only the arguments.
 - **Isolate the run like a test, and assert it.** Otherwise an auto-update looks like a model difference.
+- **Record the exact model id and client version with every result.** An alias like `haiku` can point to a different model two months later.
 - **A rule the model must follow everywhere goes in the tool description.** Skills don't always load.
 - **An eval for a checker needs to check *how* it decided**, not only the verdict.
 - **Keep the raw output.** Re-scoring is free, re-running isn't.
@@ -340,15 +341,15 @@ And it's time for a quiz, as per usual.
   </div>
 
   <div class="quiz-question-block" data-correct="A">
-    <div class="quiz-question">Haiku's failing cases went from 1/5 to 5/5 with no change to the skill, only a newer Claude Code. What does that tell you?</div>
+    <div class="quiz-question">Two eval runs two months apart both used <code>--model haiku</code>, and the score jumped from 1/5 to 5/5. What should every result record so you can tell why?</div>
     <div class="quiz-options">
-      <div class="quiz-option" data-letter="A"><div>The harness and model version are part of what's tested, so a score holds only for the versions it ran on.</div></div>
-      <div class="quiz-option" data-letter="B"><div>The eval was broken before.</div></div>
-      <div class="quiz-option" data-letter="C"><div>Haiku is now better than Sonnet.</div></div>
-      <div class="quiz-option" data-letter="D"><div>Evals don't need to be re-run.</div></div>
+      <div class="quiz-option" data-letter="A"><div>The exact model id and the client version, so you can change one at a time.</div></div>
+      <div class="quiz-option" data-letter="B"><div>Only the pass rate, the rest is noise.</div></div>
+      <div class="quiz-option" data-letter="C"><div>The alias is enough, it always points to the same model.</div></div>
+      <div class="quiz-option" data-letter="D"><div>The time of day the run started.</div></div>
     </div>
-    <div class="quiz-success-msg"><strong>Correct!</strong> The client, its bundled tools and the model all change under you. That's why each result records the Claude Code version.</div>
-    <div class="quiz-error-msg"><strong>Not quite.</strong> The correct answer is <strong>A</strong>. Nothing in the skill changed, so the difference came from the environment. Old scores are tied to old versions.</div>
+    <div class="quiz-success-msg"><strong>Correct!</strong> In my runs, <code>haiku</code> was Haiku 4.5 in September and Haiku 5.5 in November. Re-running the old model on the new client showed the client wasn't what fixed it.</div>
+    <div class="quiz-error-msg"><strong>Not quite.</strong> The correct answer is <strong>A</strong>. Aliases move to newer models, and the client changes too. Without the exact versions you can't tell which one moved the score.</div>
   </div>
 
   <div class="quiz-footer">
