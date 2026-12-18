@@ -19,6 +19,11 @@ const tags = Object.entries(tagCounts)
   .sort((a, b) => a.tag.localeCompare(b.tag));
 
 const postDates = posts.map((p) => String(p.frontmatter.date).split(' ')[0]).filter(Boolean);
+
+const interactiveGuides = [
+  { title: 'Raft, step by step', href: '/raft/' },
+  { title: 'Multi-Raft, step by step', href: '/multi-raft/' },
+];
 ---
 
 <aside class="sidebar">
@@ -75,6 +80,21 @@ const postDates = posts.map((p) => String(p.frontmatter.date).split(' ')[0]).fil
           ></path>
         </svg>
       </a>
+    </div>
+    <div class="interactive-guides">
+      <h4>Interactive</h4>
+      <ul class="interactive-list">
+        {
+          interactiveGuides.map(({ title, href }) => (
+            <li>
+              <a href={href} class="interactive-link">
+                <span>{title}</span>
+                <span class="interactive-arrow" aria-hidden="true">→</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
     </div>
     <div class="calendar">
       <div class="calendar-header">

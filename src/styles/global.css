@@ -251,6 +251,72 @@ nav {
   color: white;
 }
 
+.interactive-guides {
+  margin-top: 1.25rem;
+  padding: 1rem;
+  background: #fdfdfd;
+  border-radius: 6px;
+  text-align: left;
+  hyphens: none;
+}
+
+.interactive-guides h4 {
+  text-align: center;
+  margin-top: 0;
+}
+
+.interactive-guides h4::before {
+  content: '/* ';
+  color: #38a169;
+  font-weight: normal;
+}
+
+.interactive-guides h4::after {
+  content: ' */';
+  color: #38a169;
+  font-weight: normal;
+}
+
+.interactive-list {
+  list-style: none;
+  padding: 0;
+  margin: 0.75rem 0 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.interactive-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #2d3748;
+  text-decoration: none;
+  font-size: 0.9rem;
+  transition: all 0.2s ease;
+}
+
+.interactive-link:hover {
+  border-color: #38a169;
+  color: #38a169;
+  background: #f0fdf4;
+}
+
+.interactive-arrow {
+  color: #38a169;
+  flex-shrink: 0;
+  transition: transform 0.2s ease;
+}
+
+.interactive-link:hover .interactive-arrow {
+  transform: translateX(2px);
+}
+
 /* Admonitions & Markdown Alerts */
 .admonition, .markdown-alert {
   margin: 1.5rem 0;
